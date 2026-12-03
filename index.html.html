@@ -1,0 +1,141 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Squid Training 2027</title>
+<style>
+body {
+  margin: 0;
+  background: #101827;
+  color: white;
+  font-family: Arial, sans-serif;
+  text-align: center;
+}
+main {max-width: 700px; margin: 40px auto; padding: 20px}
+h1 {color: #ff4081}
+#campo {
+  height: 180px;
+  background: #24344a;
+  border: 2px solid #ff4081;
+  border-radius: 12px;
+  position: relative;
+  margin: 25px 0;
+}
+#jugador {
+  position: absolute;
+  bottom: 30px;
+  left: 3%;
+  font-size: 45px;
+  transition: left .15s;
+}
+#meta {
+  position: absolute;
+  right: 12px;
+  bottom: 30px;
+  font-size: 40px;
+}
+#semaforo {font-size: 26px; font-weight: bold}
+button {
+  background: #ff4081;
+  color: white;
+  border: 0;
+  border-radius: 8px;
+  padding: 14px 22px;
+  margin: 8px;
+  font-weight: bold;
+  cursor: pointer;
+}
+button:disabled {opacity: .5}
+</style>
+</head>
+<body>
+<main>
+<h1>◯ △ □ SQUID TRAINING</h1>
+<h2>FORMACIÓN & IMPULSE · 2027</h2>
+<p>Avanza solo cuando la luz esté verde.</p>
+<div id="semaforo">Pulsa INICIAR</div>
+<p id="datos">Tiempo: 30 | Vidas: 3 | Puntos: 0</p>
+<div id="campo">
+  <span id="jugador">🏃</span>
+  <span id="meta">🏁</span>
+</div>
+<button onclick="iniciar()">INICIAR / REINICIAR</button>
+<button id="avanzar" onclick="avanzar()" disabled>AVANZAR</button>
+<p id="mensaje"></p>
+</main>
+<script>
+let posicion = 0, vidas = 3, tiempo = 30;
+let puntos = 0, verde = false, activo = false;
+let reloj, cambio;
+
+function mostrar() {
+ document.getElementById("jugador").style.left =
+   (3 + posicion * .85) + "%";
+ document.getElementById("datos").textContent =
+   `Tiempo: ${tiempo} | Vidas: ${vidas} | Puntos: ${puntos}`;
+ document.getElementById("semaforo").textContent =
+   verde ? "🟢 LUZ VERDE" : "🔴 LUZ ROJA";
+}
+
+function finalizar(texto) {
+ activo = false;
+ clearInterval(reloj);
+ clearTimeout(cambio);
+ document.getElementById("avanzar").disabled = true;
+ document.getElementById("mensaje").textContent = texto;
+}
+
+function cambiarLuz() {
+ if (!activo) return;
+ verde = !verde;
+ mostrar();
+ cambio = setTimeout(cambiarLuz, 700 + Math.random()*1700);
+}
+
+function iniciar() {
+ clearInterval(reloj);
+ clearTimeout(cambio);
+ posicion = 0; vidas = 3; tiempo = 30; puntos = 0;
+ verde = true; activo = true;
+ document.getElementById("mensaje").textContent = "";
+ document.getElementById("avanzar").disabled = false;
+ mostrar();
+ cambio = setTimeout(cambiarLuz, 700 + Math.random()*1700);
+ reloj = setInterval(() => {
+   tiempo--;
+   mostrar();
+   if (tiempo <= 0) finalizar("⏰ TIEMPO AGOTADO");
+ }, 1000);
+}
+
+function avanzar() {
+ if (!activo) return;
+ if (!verde) {
+   vidas--;
+   if (vidas <= 0) {
+     mostrar();
+     finalizar("💀 ELIMINADO. Vuelve a intentarlo.");
+     return;
+   }
+ } else {
+   posicion = Math.min(100, posicion + 5);
+   puntos += 50;
+   if (posicion >= 100) {
+     mostrar();
+     finalizar("🏆 ¡MISIÓN COMPLETADA!");
+     return;
+   }
+ }
+ mostrar();
+}
+document.addEventListener("keydown", e => {
+ if (e.code === "Space" && !e.repeat) {
+   e.preventDefault();
+   avanzar();
+ }
+});
+</script>
+</body>
+</html>
